@@ -1,0 +1,16 @@
+[package]
+name = "cargo-nucode"
+description = "Cargo subcommand to create, build, flash and debug Rust firmware for NUCODE boards"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+keywords = ["embedded", "cargo", "nrf", "nucode"]
+categories = ["development-tools::cargo-plugins", "embedded"]
+
+[dependencies]
+nucode-boards = { path = "../nucode-boards", version = "0.1.0" }
+
+[lints]
+workspace = true

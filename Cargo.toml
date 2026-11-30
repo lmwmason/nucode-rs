@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["crates/nucode-boards", "crates/cargo-nucode"]
+exclude = ["crates/nucode", "examples/nu40"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lmwmason/nucode-rs"
+rust-version = "1.85"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

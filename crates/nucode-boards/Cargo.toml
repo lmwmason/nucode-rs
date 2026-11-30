@@ -1,0 +1,13 @@
+[package]
+name = "nucode-boards"
+description = "Declarative board definitions and validation for NUCODE modules and development kits"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+keywords = ["embedded", "nrf", "board", "nucode"]
+categories = ["embedded", "no-std"]
+
+[lints]
+workspace = true

@@ -1,0 +1,27 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+  firmware:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        board: [nu32, nu40dk, nu54vdk]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "thumbv7em-none-eabihf, thumbv8m.main-none-eabihf" }
+      - run: cargo build -p cargo-nucode
+      - name: generate and build ${{ matrix.board }}
+        run: |
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/target/debug/cargo-nucode" nucode new app --board ${{ matrix.board }}
+          cd app && "$GITHUB_WORKSPACE/target/debug/cargo-nucode" nucode build --release
