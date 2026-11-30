@@ -1,0 +1,5 @@
+error: the nucode entry point must be `async fn`
+ --> tests/ui/not_async.rs:2:1
+  |
+2 | fn app(board: u8) {}
+  | ^^

@@ -1,0 +1,5 @@
+error: expected `async fn main(board: Board)` or `async fn main(board: Board, spawner: Spawner)`
+ --> tests/ui/three_args.rs:2:14
+  |
+2 | async fn app(a: u8, b: u8, c: u8) {}
+  |              ^

@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/nucode-boards", "crates/cargo-nucode"]
-exclude = ["crates/nucode", "examples/nu40"]
+members = ["crates/nucode-boards", "crates/nucode-core", "crates/nucode-macros", "crates/cargo-nucode"]
+exclude = ["crates/nucode", "examples"]
 
 [workspace.package]
 version = "0.1.0"

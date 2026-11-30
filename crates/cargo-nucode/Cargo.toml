@@ -10,7 +10,9 @@ keywords = ["embedded", "cargo", "nrf", "nucode"]
 categories = ["development-tools::cargo-plugins", "embedded"]
 
 [dependencies]
-nucode-boards = { path = "../nucode-boards", version = "0.1.0" }
+nucode-boards = { path = "../nucode-boards", version = "0.1.0", features = ["std"] }
+
+[dev-dependencies]
 
 [lints]
 workspace = true

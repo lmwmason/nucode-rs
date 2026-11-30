@@ -1,0 +1,39 @@
+[package]
+name = "nucode"
+description = "Arduino-style, ownership-safe Rust SDK for NUCODE boards, built on Embassy"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/lmwmason/nucode-rs"
+rust-version = "1.85"
+keywords = ["embedded", "nrf", "stm32", "embassy", "nucode"]
+categories = ["embedded", "no-std"]
+
+[dependencies]
+nucode-core = { path = "../nucode-core", version = "0.1.0" }
+nucode-macros = { path = "../nucode-macros", version = "0.1.0" }
+embassy-time = "0.5"
+embassy-executor = "0.10"
+embedded-hal = "1"
+embedded-hal-async = "1"
+embassy-nrf = { version = "0.11", optional = true }
+embassy-stm32 = { version = "0.6", optional = true }
+defmt = { version = "1", optional = true }
+static_cell = { package = "static_cell", version = "2" }
+
+[features]
+default = ["irqs"]
+irqs = []
+defmt = ["dep:defmt", "embassy-nrf?/defmt", "embassy-stm32?/defmt"]
+
+nu32 = ["nrf", "embassy-nrf/nrf52832", "embassy-nrf/time-driver-rtc1"]
+nu40 = ["nrf", "embassy-nrf/nrf52840", "embassy-nrf/time-driver-rtc1"]
+nu40dk = ["nrf", "embassy-nrf/nrf52840", "embassy-nrf/time-driver-rtc1"]
+nu54 = ["nrf", "embassy-nrf/nrf54l05-app-s", "embassy-nrf/time-driver-grtc"]
+nu54v = ["nrf", "embassy-nrf/nrf54l15-app-s", "embassy-nrf/time-driver-grtc"]
+nu54vdk = ["nrf", "embassy-nrf/nrf54l15-app-s", "embassy-nrf/time-driver-grtc", "embassy-nrf/nfc-pins-as-gpio"]
+nu54np = ["nrf", "embassy-nrf/nrf54lm20-app-s", "embassy-nrf/time-driver-grtc"]
+nu80dk = ["stm32", "embassy-stm32/stm32f411ce", "embassy-stm32/time-driver-any", "embassy-stm32/exti", "embassy-stm32/rt"]
+
+nrf = ["dep:embassy-nrf", "embassy-nrf/gpiote", "embassy-nrf/unstable-pac"]
+stm32 = ["dep:embassy-stm32"]

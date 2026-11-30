@@ -1,0 +1,7 @@
+error: expected `async fn main(board: Board)` or `async fn main(board: Board, spawner: Spawner)`
+ --> tests/ui/no_args.rs:1:1
+  |
+1 | #[nucode_macros::main]
+  | ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: this error originates in the attribute macro `nucode_macros::main` (in Nightly builds, run with -Z macro-backtrace for more info)

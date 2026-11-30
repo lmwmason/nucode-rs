@@ -1,0 +1,5 @@
+error: the nucode entry point must not return a value
+ --> tests/ui/returns_value.rs:2:25
+  |
+2 | async fn app(board: u8) -> u8 { 0 }
+  |                         ^

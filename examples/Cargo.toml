@@ -1,0 +1,49 @@
+[package]
+name = "nucode-examples"
+version = "0.1.0"
+edition = "2021"
+publish = false
+autoexamples = false
+
+[dependencies]
+nucode = { path = "../crates/nucode", features = ["defmt"] }
+embassy-executor = { version = "0.10", features = ["platform-cortex-m", "executor-thread", "defmt"] }
+embassy-time = { version = "0.5", features = ["defmt"] }
+embassy-sync = "0.8"
+cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+cortex-m-rt = "0.7"
+defmt = "1"
+defmt-rtt = "1"
+panic-probe = { version = "1", features = ["print-defmt"] }
+
+[build-dependencies]
+nucode-boards = { path = "../crates/nucode-boards", features = ["std"] }
+
+[features]
+nu32 = ["nucode/nu32", "uart"]
+nu40 = ["nucode/nu40"]
+nu40dk = ["nucode/nu40dk", "leds", "buttons", "uart", "i2c", "spi"]
+nu54 = ["nucode/nu54"]
+nu54v = ["nucode/nu54v"]
+nu54vdk = ["nucode/nu54vdk", "leds", "buttons", "uart", "i2c"]
+nu54np = ["nucode/nu54np"]
+nu80dk = ["nucode/nu80dk", "leds"]
+leds = []
+buttons = []
+uart = []
+i2c = []
+spi = []
+
+[[example]]
+name = "blinky"
+path = "blinky.rs"
+required-features = ["leds"]
+
+[profile.release]
+debug = 2
+lto = true
+opt-level = "s"
+codegen-units = 1
+
+[profile.dev]
+opt-level = "s"
