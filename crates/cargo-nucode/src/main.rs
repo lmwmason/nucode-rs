@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 mod cli;
 mod doctor;
 mod elf;

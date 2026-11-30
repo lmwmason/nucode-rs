@@ -9,10 +9,21 @@ use std::{env, fs, path::PathBuf, println};
 pub fn memory_x(p: &Product) -> String {
     let mut s = String::from("MEMORY\n{\n");
     for m in p.memory() {
+        let length = match p.storage {
+            Some(st) if m.name == "FLASH" => st.origin - m.origin,
+            _ => m.length,
+        };
         let _ = writeln!(
             s,
             "  {} : ORIGIN = {:#010x}, LENGTH = {:#x}",
-            m.name, m.origin, m.length
+            m.name, m.origin, length
+        );
+    }
+    if let Some(st) = p.storage {
+        let _ = writeln!(
+            s,
+            "  {} : ORIGIN = {:#010x}, LENGTH = {:#x}",
+            st.name, st.origin, st.length
         );
     }
     s.push_str("}\n");
@@ -124,6 +135,13 @@ pub fn product_json(p: &Product) -> String {
                 );
             }
             o.push(']');
+            if let Some(st) = p.storage {
+                let _ = write!(
+                    o,
+                    ",\"storage\":{{\"origin\":{},\"length\":{}}}",
+                    st.origin, st.length
+                );
+            }
             for (key, list) in [("leds", p.leds), ("buttons", p.buttons)] {
                 let _ = write!(o, ",\"{key}\":[");
                 for (i, n) in list.iter().enumerate() {
@@ -205,8 +223,26 @@ mod tests {
     #[test]
     fn memory_x_lists_application_region() {
         let m = memory_x(Product::find("nu40dk").unwrap());
-        assert!(m.contains("FLASH : ORIGIN = 0x00001000, LENGTH = 0xdf000"));
+        assert!(m.contains("FLASH : ORIGIN = 0x00001000, LENGTH = 0xdb000"));
         assert!(m.contains("RAM : ORIGIN = 0x20000000, LENGTH = 0x40000"));
+    }
+
+    #[test]
+    fn storage_is_carved_from_the_end_of_flash() {
+        let m = memory_x(Product::find("nu40dk").unwrap());
+        assert!(
+            m.contains("FLASH : ORIGIN = 0x00001000, LENGTH = 0xdb000"),
+            "{m}"
+        );
+        assert!(
+            m.contains("STORAGE : ORIGIN = 0x000dc000, LENGTH = 0x4000"),
+            "{m}"
+        );
+        let stm = memory_x(Product::find("nu80dk").unwrap());
+        assert!(
+            stm.contains("FLASH : ORIGIN = 0x08000000, LENGTH = 0x60000")
+                && stm.contains("STORAGE : ORIGIN = 0x08060000")
+        );
     }
 
     #[test]

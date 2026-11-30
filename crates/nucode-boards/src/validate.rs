@@ -15,6 +15,8 @@ pub enum ValidationError {
     EmptyMemory,
     MemoryOverlap(&'static str, &'static str),
     MemoryOutsideMcu(&'static str),
+    StorageOutsideFlash,
+    StorageWithoutMcu,
     OnboardWithoutMcu,
     SupportedWithoutMcu,
     SupportedWithoutFlashMethod,
@@ -47,6 +49,9 @@ pub fn validate(b: &Product) -> Result<(), ValidationError> {
         _ => {}
     }
     let Some(mcu) = b.mcu else {
+        if b.storage.is_some() {
+            return Err(ValidationError::StorageWithoutMcu);
+        }
         if !b.leds.is_empty() || !b.buttons.is_empty() || !b.peripherals.is_empty() {
             return Err(ValidationError::OnboardWithoutMcu);
         }
@@ -82,6 +87,18 @@ pub fn validate(b: &Product) -> Result<(), ValidationError> {
             if (a.origin as u64) < c_end && (c.origin as u64) < a_end {
                 return Err(ValidationError::MemoryOverlap(a.name, c.name));
             }
+        }
+    }
+
+    if let Some(st) = b.storage {
+        let inside = mem.iter().any(|m| {
+            m.name == "FLASH"
+                && st.length > 0
+                && st.origin > m.origin
+                && st.origin as u64 + st.length as u64 <= m.origin as u64 + m.length as u64
+        });
+        if !inside {
+            return Err(ValidationError::StorageOutsideFlash);
         }
     }
 
@@ -250,6 +267,37 @@ mod tests {
             validate(&b),
             Err(ValidationError::MemoryOutsideMcu("FLASH"))
         );
+    }
+
+    #[test]
+    fn rejects_storage_outside_flash_or_covering_all_of_it() {
+        let mut b = NU40_DK;
+        b.storage = Some(MemoryRegion {
+            name: "STORAGE",
+            origin: 0xE0000,
+            length: 0x4000,
+        });
+        assert_eq!(validate(&b), Err(ValidationError::StorageOutsideFlash));
+        b.storage = Some(MemoryRegion {
+            name: "STORAGE",
+            origin: 0x1000,
+            length: 0xDF000,
+        });
+        assert_eq!(validate(&b), Err(ValidationError::StorageOutsideFlash));
+    }
+
+    #[test]
+    fn rejects_storage_on_a_product_without_mcu() {
+        let mut b = NU87;
+        b.storage = NU40_DK.storage;
+        assert_eq!(validate(&b), Err(ValidationError::StorageWithoutMcu));
+    }
+
+    #[test]
+    fn every_buildable_product_reserves_storage_inside_flash() {
+        for p in PRODUCTS.iter().filter(|p| p.is_buildable()) {
+            assert!(p.storage.is_some(), "{}", p.id);
+        }
     }
 
     #[test]

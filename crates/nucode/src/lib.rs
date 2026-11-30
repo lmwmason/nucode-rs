@@ -51,19 +51,32 @@ mod hal_glue;
 pub use hal_glue::{Button, Led};
 #[cfg(feature = "nrf")]
 pub use hal_glue::{I2c, Spi, Uart};
-pub use nucode_core::Polarity;
+pub use nucode_core::{Polarity, Region, RegionError};
 pub use nucode_macros::main;
 
 pub mod boards;
 mod time;
 
-pub use boards::selected::{Board, Free};
+#[cfg(feature = "irqs")]
+use static_cell as _;
+
+pub use boards::selected::{Board, Free, Storage};
 pub use time::{delay_ms, delay_us, Duration, Instant, Ticker};
 
 #[doc(hidden)]
 pub mod __private {
     pub fn take_board() -> crate::Board {
         crate::Board::take()
+    }
+
+    #[cfg(feature = "nrf")]
+    pub fn take_board_with(config: embassy_nrf::config::Config) -> crate::Board {
+        crate::Board::take_with(config)
+    }
+
+    #[cfg(feature = "stm32")]
+    pub fn take_board_with(config: embassy_stm32::Config) -> crate::Board {
+        crate::Board::take_with(config)
     }
 }
 

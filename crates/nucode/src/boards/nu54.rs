@@ -7,6 +7,9 @@ use crate::hal_glue::{self, Button, Led};
 use nucode_core::Polarity;
 use embassy_nrf::{peripherals, Peri};
 
+/// Reserved user-data flash.
+pub type Storage = nucode_core::Region<embassy_nrf::rramc::Rramc<'static, embassy_nrf::rramc::Unbuffered>>;
+
 /// Peripherals that no onboard component uses; native HAL access.
 pub struct Free {
     pub PPI00_CH0: Peri<'static, peripherals::PPI00_CH0>,
@@ -225,7 +228,6 @@ pub struct Free {
     pub GPIOTE30_CH2: Peri<'static, peripherals::GPIOTE30_CH2>,
     pub GPIOTE30_CH3: Peri<'static, peripherals::GPIOTE30_CH3>,
     pub CRACEN: Peri<'static, peripherals::CRACEN>,
-    pub RRAMC: Peri<'static, peripherals::RRAMC>,
     pub TEMP: Peri<'static, peripherals::TEMP>,
     pub WDT0: Peri<'static, peripherals::WDT0>,
     pub WDT1: Peri<'static, peripherals::WDT1>,
@@ -234,6 +236,8 @@ pub struct Free {
 
 /// Everything onboard NUCODE NU-54 module (nRF54L05), plus the free peripherals in `p`.
 pub struct Board {
+    /// Reserved user-data flash (0x4000 bytes), bounds-checked; owns the flash controller.
+    pub storage: Storage,
     /// Peripherals not claimed above.
     pub p: Free,
 }
@@ -252,6 +256,7 @@ impl Board {
     /// Splits already-initialized HAL peripherals into the board.
     pub fn from_hal(p: embassy_nrf::Peripherals) -> Self {
         Self {
+            storage: nucode_core::Region::new(embassy_nrf::rramc::Rramc::new(p.RRAMC), 0x79000, 0x4000),
             p: Free {
                 PPI00_CH0: p.PPI00_CH0,
                 PPI00_CH1: p.PPI00_CH1,
@@ -469,7 +474,6 @@ impl Board {
                 GPIOTE30_CH2: p.GPIOTE30_CH2,
                 GPIOTE30_CH3: p.GPIOTE30_CH3,
                 CRACEN: p.CRACEN,
-                RRAMC: p.RRAMC,
                 TEMP: p.TEMP,
                 WDT0: p.WDT0,
                 WDT1: p.WDT1,

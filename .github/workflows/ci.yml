@@ -1,5 +1,7 @@
 name: ci
 on: [push, pull_request]
+env:
+  CARGO_TERM_COLOR: always
 jobs:
   host:
     runs-on: ubuntu-latest
@@ -10,18 +12,44 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
-  firmware:
+      - run: tools/hil/test_harness.sh
+      - run: cargo doc --workspace --no-deps
+      - uses: EmbarkStudios/cargo-deny-action@v2
+  embedded:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [nu32, nu40, nu40dk, nu54, nu54v, nu54vdk, nu54np, nu80dk, nu32-ble, nu40-ble, nu40dk-ble]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "thumbv7em-none-eabihf, thumbv8m.main-none-eabihf", components: clippy }
+      - run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - run: tools/check-all.sh ${{ matrix.board }}
+  generated-code-is-current:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: thumbv7em-none-eabihf }
+      - run: cd examples && cargo fetch --target thumbv7em-none-eabihf
+      - run: |
+          cd examples && cargo build --example blinky --features nu80dk --target thumbv7em-none-eabihf
+          gen=$(ls target/thumbv7em-none-eabihf/debug/build/embassy-stm32-*/out/_generated.rs | head -1)
+          cd .. && python3 tools/gen_boards.py --stm32-generated "examples/$gen"
+          git diff --exit-code crates/nucode/src/boards
+  project-templates:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        board: [nu32, nu40dk, nu54vdk]
+        board: [nu32, nu40dk, nu54vdk, nu80dk]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: "thumbv7em-none-eabihf, thumbv8m.main-none-eabihf" }
       - run: cargo build -p cargo-nucode
-      - name: generate and build ${{ matrix.board }}
-        run: |
+      - run: |
           cd "$RUNNER_TEMP"
-          "$GITHUB_WORKSPACE/target/debug/cargo-nucode" nucode new app --board ${{ matrix.board }}
+          "$GITHUB_WORKSPACE/target/debug/cargo-nucode" nucode new app --board ${{ matrix.board }} --nucode-path "$GITHUB_WORKSPACE"
           cd app && "$GITHUB_WORKSPACE/target/debug/cargo-nucode" nucode build --release

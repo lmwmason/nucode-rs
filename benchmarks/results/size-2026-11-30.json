@@ -1,0 +1,11 @@
+{
+  "kind": "measured-build-artifacts",
+  "date": "2026-11-30",
+  "board": "nu40dk",
+  "workload": "toggle the first LED every 500 ms",
+  "tools": {"rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)", "arm_none_eabi_size": "GNU size (Fedora 2.45-5.fc44) 2.45", "arduino_cli": "arduino-cli  Version: 1.5.2-rc.1 Commit: fef6e48df Date: 2026-07-23T11:13:39Z"},
+  "rust": {"size": {"text":10124,"data":80,"bss":1744}, "clean_build_seconds": 75.9, "unique_crates": 119,
+           "notes": "defmt over RTT, embassy executor and time driver, release profile opt-level s, lto"},
+  "arduino": {"size": {"text":20900,"data":480,"bss":235040}, "heap_section_bytes": 232424, "build_seconds_incl_core_compile": 12.1,
+           "notes": "Adafruit-derived core with FreeRTOS and TinyUSB; the .heap section is counted in bss by size(1)"}
+}

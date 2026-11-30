@@ -123,6 +123,13 @@ def gen(prod, stm32_path):
     for per in prod["peripherals"]:
         claimed.add(per["instance"])
         claimed.update(per["signals"].values())
+    flash_periph = None
+    if prod.get("storage"):
+        if not is_nrf:
+            flash_periph = "FLASH"
+        else:
+            flash_periph = "NVMC" if any(f in ("nrf52832", "nrf52840") for f in prod["hal_features"]) else "RRAMC"
+        claimed.add(flash_periph)
     unknown = claimed - set(names)
     if unknown:
         sys.exit(f"{prod['id']}: {sorted(unknown)} are not peripherals of the HAL")
@@ -134,6 +141,12 @@ def gen(prod, stm32_path):
          f"use {crate}::{{peripherals, Peri}};"]
     if prod["peripherals"]:
         o.append("use crate::hal_glue::{I2c, Spi, Uart};")
+    if flash_periph == "NVMC":
+        o += ["", "/// Reserved user-data flash.", "pub type Storage = nucode_core::Region<embassy_nrf::nvmc::Nvmc<'static>>;"]
+    elif flash_periph == "RRAMC":
+        o += ["", "/// Reserved user-data flash.", "pub type Storage = nucode_core::Region<embassy_nrf::rramc::Rramc<'static, embassy_nrf::rramc::Unbuffered>>;"]
+    elif flash_periph == "FLASH":
+        o += ["", "/// Reserved user-data flash.", "pub type Storage = nucode_core::Region<embassy_stm32::flash::Flash<'static, embassy_stm32::flash::Blocking>>;"]
     o += ["", "/// Peripherals that no onboard component uses; native HAL access.", "pub struct Free {"]
     o += [f"    pub {n}: Peri<'static, peripherals::{n}>," for n in free]
     o += ["}", "", f"/// Everything onboard {prod['name']}, plus the free peripherals in `p`.", "pub struct Board {"]
@@ -144,6 +157,10 @@ def gen(prod, stm32_path):
         o += [f"    /// LED on {n['pin']}, {pol}.", f"    pub {f}: Led,"]
     for f, n in buttons:
         o += [f"    /// Push button on {n['pin']}, {n['polarity']}.", f"    pub {f}: Button,"]
+    if flash_periph:
+        flash_origin = 0 if is_nrf else 0x0800_0000  # address base of the HAL flash driver, not the application region
+        off, ln = prod["storage"]["origin"] - flash_origin, prod["storage"]["length"]
+        o += [f"    /// Reserved user-data flash ({ln:#x} bytes), bounds-checked; owns the flash controller.", "    pub storage: Storage,"]
     for per in prod["peripherals"]:
         sig = ", ".join(f"{k}={v}" for k, v in per["signals"].items())
         o += [f"    /// {per['instance']} ({sig}).", f"    pub {per['name']}: {KIND[per['kind']]}<peripherals::{per['instance']}>,"]
@@ -161,6 +178,10 @@ def gen(prod, stm32_path):
     for f, n in buttons:
         pol = "ActiveLow" if n["polarity"] == "active-low" else "ActiveHigh"
         o.append(f"            {f}: hal_glue::button(p.{n['pin']}, Polarity::{pol}),")
+    if flash_periph:
+        ctor = {"NVMC": "embassy_nrf::nvmc::Nvmc::new(p.NVMC)", "RRAMC": "embassy_nrf::rramc::Rramc::new(p.RRAMC)",
+                "FLASH": "embassy_stm32::flash::Flash::new_blocking(p.FLASH)"}[flash_periph]
+        o.append(f"            storage: nucode_core::Region::new({ctor}, {off:#x}, {ln:#x}),")
     for per in prod["peripherals"]:
         s = per["signals"]
         inst = f"p.{per['instance']}"

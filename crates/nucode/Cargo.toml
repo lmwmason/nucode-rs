@@ -15,6 +15,7 @@ nucode-macros = { path = "../nucode-macros", version = "0.1.0" }
 embassy-time = "0.5"
 embassy-executor = "0.10"
 embedded-hal = "1"
+embedded-storage = "0.3"
 embedded-hal-async = "1"
 embassy-nrf = { version = "0.11", optional = true }
 embassy-stm32 = { version = "0.6", optional = true }

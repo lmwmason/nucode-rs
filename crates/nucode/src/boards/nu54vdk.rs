@@ -8,6 +8,9 @@ use nucode_core::Polarity;
 use embassy_nrf::{peripherals, Peri};
 use crate::hal_glue::{I2c, Spi, Uart};
 
+/// Reserved user-data flash.
+pub type Storage = nucode_core::Region<embassy_nrf::rramc::Rramc<'static, embassy_nrf::rramc::Unbuffered>>;
+
 /// Peripherals that no onboard component uses; native HAL access.
 pub struct Free {
     pub PPI00_CH0: Peri<'static, peripherals::PPI00_CH0>,
@@ -207,7 +210,6 @@ pub struct Free {
     pub GPIOTE30_CH2: Peri<'static, peripherals::GPIOTE30_CH2>,
     pub GPIOTE30_CH3: Peri<'static, peripherals::GPIOTE30_CH3>,
     pub CRACEN: Peri<'static, peripherals::CRACEN>,
-    pub RRAMC: Peri<'static, peripherals::RRAMC>,
     pub TEMP: Peri<'static, peripherals::TEMP>,
     pub WDT0: Peri<'static, peripherals::WDT0>,
     pub WDT1: Peri<'static, peripherals::WDT1>,
@@ -232,6 +234,8 @@ pub struct Board {
     pub button2: Button,
     /// Push button on P0_04, active-low.
     pub button3: Button,
+    /// Reserved user-data flash (0x4000 bytes), bounds-checked; owns the flash controller.
+    pub storage: Storage,
     /// SERIAL20 (TX=P1_04, RX=P1_05, RTS=P1_06, CTS=P1_07).
     pub uart: Uart<peripherals::SERIAL20>,
     /// SERIAL30 (TX=P0_00, RX=P0_01, RTS=P0_02, CTS=P0_03).
@@ -264,6 +268,7 @@ impl Board {
             button1: hal_glue::button(p.P1_09, Polarity::ActiveLow),
             button2: hal_glue::button(p.P1_08, Polarity::ActiveLow),
             button3: hal_glue::button(p.P0_04, Polarity::ActiveLow),
+            storage: nucode_core::Region::new(embassy_nrf::rramc::Rramc::new(p.RRAMC), 0x179000, 0x4000),
             uart: Uart::new(p.SERIAL20, p.P1_04.into(), p.P1_05.into(), Some(p.P1_06.into()), Some(p.P1_07.into())),
             uart30: Uart::new(p.SERIAL30, p.P0_00.into(), p.P0_01.into(), Some(p.P0_02.into()), Some(p.P0_03.into())),
             i2c: I2c::new(p.SERIAL22, p.P1_02.into(), p.P1_03.into()),
@@ -466,7 +471,6 @@ impl Board {
                 GPIOTE30_CH2: p.GPIOTE30_CH2,
                 GPIOTE30_CH3: p.GPIOTE30_CH3,
                 CRACEN: p.CRACEN,
-                RRAMC: p.RRAMC,
                 TEMP: p.TEMP,
                 WDT0: p.WDT0,
                 WDT1: p.WDT1,

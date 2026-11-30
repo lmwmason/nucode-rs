@@ -456,12 +456,12 @@ fn size_reports_flash_and_ram_against_the_board_capacity() {
     let dir = project_with_elf(&tmp, "nu40dk", 0x1000);
     let t = out(&in_dir(&dir, &["size", "--release"]));
     assert!(
-        t.contains("flash: 4 of 913408 bytes") && t.contains("ram (static): 0 of 262144 bytes"),
+        t.contains("flash: 4 of 897024 bytes") && t.contains("ram (static): 0 of 262144 bytes"),
         "{t}"
     );
     let j = out(&in_dir(&dir, &["size", "--release", "--json"]));
     assert!(
-        j.contains("\"flash_total\":913408") && j.contains("\"text\":4"),
+        j.contains("\"flash_total\":897024") && j.contains("\"text\":4"),
         "{j}"
     );
 }

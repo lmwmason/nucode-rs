@@ -8,13 +8,15 @@ use nucode_core::Polarity;
 use embassy_nrf::{peripherals, Peri};
 use crate::hal_glue::{I2c, Spi, Uart};
 
+/// Reserved user-data flash.
+pub type Storage = nucode_core::Region<embassy_nrf::nvmc::Nvmc<'static>>;
+
 /// Peripherals that no onboard component uses; native HAL access.
 pub struct Free {
     pub USBD: Peri<'static, peripherals::USBD>,
     pub RTC0: Peri<'static, peripherals::RTC0>,
     pub RTC2: Peri<'static, peripherals::RTC2>,
     pub WDT: Peri<'static, peripherals::WDT>,
-    pub NVMC: Peri<'static, peripherals::NVMC>,
     pub RNG: Peri<'static, peripherals::RNG>,
     pub QSPI: Peri<'static, peripherals::QSPI>,
     pub QDEC: Peri<'static, peripherals::QDEC>,
@@ -129,6 +131,8 @@ pub struct Board {
     pub button2: Button,
     /// Push button on P0_25, active-low.
     pub button3: Button,
+    /// Reserved user-data flash (0x4000 bytes), bounds-checked; owns the flash controller.
+    pub storage: Storage,
     /// UARTE0 (TX=P0_06, RX=P0_08, RTS=P0_05, CTS=P0_07).
     pub uart: Uart<peripherals::UARTE0>,
     /// UARTE1 (TX=P1_02, RX=P1_01).
@@ -165,6 +169,7 @@ impl Board {
             button1: hal_glue::button(p.P0_12, Polarity::ActiveLow),
             button2: hal_glue::button(p.P0_24, Polarity::ActiveLow),
             button3: hal_glue::button(p.P0_25, Polarity::ActiveLow),
+            storage: nucode_core::Region::new(embassy_nrf::nvmc::Nvmc::new(p.NVMC), 0xdc000, 0x4000),
             uart: Uart::new(p.UARTE0, p.P0_06.into(), p.P0_08.into(), Some(p.P0_05.into()), Some(p.P0_07.into())),
             uart1: Uart::new(p.UARTE1, p.P1_02.into(), p.P1_01.into(), None, None),
             i2c: I2c::new(p.TWISPI0, p.P0_26.into(), p.P0_27.into()),
@@ -176,7 +181,6 @@ impl Board {
                 RTC0: p.RTC0,
                 RTC2: p.RTC2,
                 WDT: p.WDT,
-                NVMC: p.NVMC,
                 RNG: p.RNG,
                 QSPI: p.QSPI,
                 QDEC: p.QDEC,

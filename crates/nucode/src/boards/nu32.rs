@@ -8,12 +8,14 @@ use nucode_core::Polarity;
 use embassy_nrf::{peripherals, Peri};
 use crate::hal_glue::{I2c, Spi, Uart};
 
+/// Reserved user-data flash.
+pub type Storage = nucode_core::Region<embassy_nrf::nvmc::Nvmc<'static>>;
+
 /// Peripherals that no onboard component uses; native HAL access.
 pub struct Free {
     pub RTC0: Peri<'static, peripherals::RTC0>,
     pub RTC2: Peri<'static, peripherals::RTC2>,
     pub WDT: Peri<'static, peripherals::WDT>,
-    pub NVMC: Peri<'static, peripherals::NVMC>,
     pub RNG: Peri<'static, peripherals::RNG>,
     pub TWISPI0: Peri<'static, peripherals::TWISPI0>,
     pub TWISPI1: Peri<'static, peripherals::TWISPI1>,
@@ -114,6 +116,8 @@ pub struct Free {
 
 /// Everything onboard NUCODE NU-32 module, plus the free peripherals in `p`.
 pub struct Board {
+    /// Reserved user-data flash (0x4000 bytes), bounds-checked; owns the flash controller.
+    pub storage: Storage,
     /// UARTE0 (TX=P0_06, RX=P0_08, RTS=P0_05, CTS=P0_07).
     pub uart: Uart<peripherals::UARTE0>,
     /// Peripherals not claimed above.
@@ -134,13 +138,13 @@ impl Board {
     /// Splits already-initialized HAL peripherals into the board.
     pub fn from_hal(p: embassy_nrf::Peripherals) -> Self {
         Self {
+            storage: nucode_core::Region::new(embassy_nrf::nvmc::Nvmc::new(p.NVMC), 0x7c000, 0x4000),
             uart: Uart::new(p.UARTE0, p.P0_06.into(), p.P0_08.into(), Some(p.P0_05.into()), Some(p.P0_07.into())),
 
             p: Free {
                 RTC0: p.RTC0,
                 RTC2: p.RTC2,
                 WDT: p.WDT,
-                NVMC: p.NVMC,
                 RNG: p.RNG,
                 TWISPI0: p.TWISPI0,
                 TWISPI1: p.TWISPI1,

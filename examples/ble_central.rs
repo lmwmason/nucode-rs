@@ -1,0 +1,65 @@
+//! BLE central: connects to the `ble_peripheral` example (fixed random address) and logs its
+//! battery-level notifications.
+#![no_std]
+#![no_main]
+
+use defmt_rtt as _;
+use embassy_futures::join::join;
+use nucode::prelude::*;
+use panic_probe as _;
+use trouble_host::prelude::*;
+
+#[path = "ble_common.rs"]
+mod ble_common;
+
+const CONNECTIONS_MAX: usize = 1;
+const L2CAP_CHANNELS_MAX: usize = 3;
+
+#[nucode::main]
+async fn main(board: Board, spawner: Spawner) {
+    let controller = ble_common::controller(board.p, &spawner);
+
+    let address = Address::random([0xff, 0x8f, 0x1b, 0x05, 0xe4, 0xff]);
+    let mut resources: HostResources<DefaultPacketPool, CONNECTIONS_MAX, L2CAP_CHANNELS_MAX> =
+        HostResources::new();
+    let stack = trouble_host::new(controller, &mut resources)
+        .set_random_address(address)
+        .build();
+    let mut runner = stack.runner();
+    let mut central = stack.central();
+
+    let target = Address::random([0xff, 0x8f, 0x1a, 0x05, 0xe4, 0xff]);
+    let config = ConnectConfig {
+        connect_params: Default::default(),
+        scan_config: ScanConfig {
+            filter_accept_list: &[target],
+            ..Default::default()
+        },
+    };
+
+    let _ = join(runner.run(), async {
+        defmt::info!("connecting to the nucode peripheral");
+        let conn = central.connect(&config).await.unwrap();
+        let client = GattClient::<_, DefaultPacketPool, 10>::new(&stack, &conn)
+            .await
+            .unwrap();
+        let _ = join(client.task(), async {
+            let services = client
+                .services_by_uuid(&Uuid::new_short(0x180f))
+                .await
+                .unwrap();
+            let service = services.first().unwrap().clone();
+            let level: Characteristic<u8> = client
+                .characteristic_by_uuid(&service, &Uuid::new_short(0x2a19))
+                .await
+                .unwrap();
+            let mut listener = client.subscribe(&level, false).await.unwrap();
+            loop {
+                let data = listener.next().await;
+                defmt::info!("battery level notification: {}", data.as_ref()[0]);
+            }
+        })
+        .await;
+    })
+    .await;
+}

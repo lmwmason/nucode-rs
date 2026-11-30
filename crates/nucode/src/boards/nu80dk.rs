@@ -7,6 +7,9 @@ use crate::hal_glue::{self, Button, Led};
 use nucode_core::Polarity;
 use embassy_stm32::{peripherals, Peri};
 
+/// Reserved user-data flash.
+pub type Storage = nucode_core::Region<embassy_stm32::flash::Flash<'static, embassy_stm32::flash::Blocking>>;
+
 /// Peripherals that no onboard component uses; native HAL access.
 pub struct Free {
     pub PA0: Peri<'static, peripherals::PA0>,
@@ -49,7 +52,6 @@ pub struct Free {
     pub DBGMCU: Peri<'static, peripherals::DBGMCU>,
     pub DMA1: Peri<'static, peripherals::DMA1>,
     pub DMA2: Peri<'static, peripherals::DMA2>,
-    pub FLASH: Peri<'static, peripherals::FLASH>,
     pub I2C1: Peri<'static, peripherals::I2C1>,
     pub I2C2: Peri<'static, peripherals::I2C2>,
     pub I2C3: Peri<'static, peripherals::I2C3>,
@@ -118,6 +120,8 @@ pub struct Board {
     pub led: Led,
     /// LED on PB7, (polarity unverified, treated as active-high).
     pub led1: Led,
+    /// Reserved user-data flash (0x20000 bytes), bounds-checked; owns the flash controller.
+    pub storage: Storage,
     /// Peripherals not claimed above.
     pub p: Free,
 }
@@ -138,6 +142,7 @@ impl Board {
         Self {
             led: hal_glue::led(p.PC13, Polarity::ActiveHigh),
             led1: hal_glue::led(p.PB7, Polarity::ActiveHigh),
+            storage: nucode_core::Region::new(embassy_stm32::flash::Flash::new_blocking(p.FLASH), 0x60000, 0x20000),
             p: Free {
                 PA0: p.PA0,
                 PA1: p.PA1,
@@ -179,7 +184,6 @@ impl Board {
                 DBGMCU: p.DBGMCU,
                 DMA1: p.DMA1,
                 DMA2: p.DMA2,
-                FLASH: p.FLASH,
                 I2C1: p.I2C1,
                 I2C2: p.I2C2,
                 I2C3: p.I2C3,

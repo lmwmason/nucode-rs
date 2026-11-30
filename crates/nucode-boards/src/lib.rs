@@ -4,6 +4,7 @@
 //! ([`Support`]). Facts are sourced; every [`Product`] lists its `sources`.
 //! LEDs, buttons and peripheral maps are optional: a bare module has none.
 #![no_std]
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), allow(unused))]
 
 #[cfg(feature = "std")]
@@ -215,6 +216,8 @@ pub struct Product {
     pub mcu: Option<&'static Mcu>,
     /// Application memory when it differs from the MCU's (bootloader regions removed).
     pub app_memory: Option<&'static [MemoryRegion]>,
+    /// Flash window reserved for user data; carved out of the end of application FLASH.
+    pub storage: Option<MemoryRegion>,
     pub leds: &'static [Named],
     pub buttons: &'static [Named],
     pub peripherals: &'static [PeripheralMap],

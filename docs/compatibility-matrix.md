@@ -1,16 +1,53 @@
 # Compatibility matrix
 
-Legend: **Compile** = a generated blinky/heartbeat project builds for the target. **HW** = run on physical hardware. Nothing is hardware-verified: no NUCODE board was available during development.
+Status vocabulary: **hardware-verified** (run on a board, evidence stored), **compile-verified** (builds in release mode for the target; `tools/check-all.sh`, 2026-11-30), **implemented** (code and data exist, covered by host tests, not built end-to-end here), **experimental**, **blocked** (missing documentation, named reason), **unsupported by hardware** / **not an MCU target**.
 
-| Board | Rust target | HAL | Board data | Blinky/heartbeat | HW | Notes |
-|---|---|---|---|---|---|---|
-| NU-32 | thumbv7em-none-eabihf | embassy-nrf `nrf52832` | implemented | Compile (heartbeat; no documented LED) | unverified | SWD only |
-| NU-40 DK | thumbv7em-none-eabihf | embassy-nrf `nrf52840` | implemented | Compile (also hand-written `examples/nu40`) | unverified | UF2 flashing not wired into `cargo nucode flash`; probe-rs path only |
-| NU-54V DK | thumbv8m.main-none-eabihf | embassy-nrf `nrf54l15-app-s` | implemented | Compile (generated project, LED P2.09) | unverified | probe-rs chip name `nRF54L15` unchecked |
-| NU-40 / NU-54 / NU-54NP modules | as MCU | embassy-nrf | not modelled | none | unverified | no board pin/LED data; use the DK definition's MCU |
-| NU-87 (RTL8720DF) | not determined | none known | blocked | none | unverified | Realtek MCU, no Embassy HAL; Ameba SDK is the vendor route |
-| NU53, NU57, NU71, NU72, NU-95, NU-80 DK, NU-87 TinyDK | unknown | unknown | blocked by missing docs | none | unverified | MCU not stated |
-| NU-80 | n/a | n/a | unsupported by hardware | none | n/a | RF transceiver, not an MCU |
-| NC-M8P | Cortex-A53/M7 | none | out of scope | none | unverified | Linux-class SoM |
+**Nothing is hardware-verified.** No NUCODE board was available. "Compile-verified" means the firmware links for the right target and chip memory map; it says nothing about correct behaviour on the board.
 
-Compile results are recorded in `docs/progress.md` with the exact command and date.
+## Products
+
+| Product | Class | Rust target | HAL | Status |
+|---|---|---|---|---|
+| NU-32 | module | thumbv7em-none-eabihf | embassy-nrf | compile-verified (13 examples + BLE) |
+| NU-40 | module | thumbv7em-none-eabihf | embassy-nrf | compile-verified (12 examples + BLE) |
+| NU-40 DK | dev board | thumbv7em-none-eabihf | embassy-nrf | compile-verified (21 examples + BLE) |
+| NU-54 (nRF54L05) | module | thumbv8m.main-none-eabihf | embassy-nrf | experimental: compile-verified (11 examples), no probe-rs target |
+| NU-54V (nRF54L15) | module | thumbv8m.main-none-eabihf | embassy-nrf | compile-verified (11 examples) |
+| NU-54V DK | dev board | thumbv8m.main-none-eabihf | embassy-nrf | compile-verified (19 examples) |
+| NU-54NP (nRF54LM20B) | module | thumbv8m.main-none-eabihf | embassy-nrf (LM20A) | experimental: compile-verified (11 examples); LM20B = LM20A unverified, SAADC pin list mismatch, see [`upstream-support.md`](upstream-support.md) |
+| NU-80 DK | dev board | thumbv7em-none-eabihf | embassy-stm32 | compile-verified (4 examples) |
+| NU53, NU57, NU71, NU72, NU95, NU-87 TinyDK | module / dev board | unknown | none | blocked: MCU not named; datasheets unreachable |
+| NU-87 (RTL8720DF) | module | thumbv8m.main-none-eabihf (KM4) | none | blocked: no SVD, unclear header license, boot chain untraced; see [`rtl8720df.md`](rtl8720df.md) |
+| NU-80 (SX1280) | RF transceiver | n/a | n/a | not an MCU target |
+| NC-M8P | Linux SoM | n/a | n/a | not an MCU target |
+| NU-DAP, NU-HC, JTAG Adapter | accessory | n/a | n/a | not an MCU target |
+| NU-IMU | accessory | n/a | n/a | usable on any I2C board (`examples/sensor_imu.rs`, compile-verified) |
+
+## Capability by board family (compile-verified examples)
+
+| Capability | nRF52 (NU-32/40/40DK) | nRF54L (NU-54/54V/54VDK) | nRF54LM20 (NU-54NP) | STM32F411 (NU-80 DK) |
+|---|---|---|---|---|
+| GPIO out (`Led`) | DK | DK | n/a (bare) | yes |
+| GPIO in / button interrupt | DK | DK | n/a | not mapped (no button documented) |
+| UART / I2C / SPI bundles | per board map | per board map | via `board.p` | not mapped (pins not documented) |
+| PWM | yes | yes | yes | not provided |
+| ADC | yes | yes | yes (P1.06) | not provided |
+| Timers / delays | yes | yes | yes | yes |
+| Watchdog | yes | yes | yes | not provided |
+| Flash storage | NVMC window | RRAMC window | RRAMC window | last 128 KB sector |
+| USB | nRF52840 only (NU-40, NU-40 DK) | no example (nRF54L15 has none) | not provided (USBHS) | not provided |
+| BLE peripheral/central | NU-32, NU-40, NU-40 DK (trouble + Nordic SoftDevice Controller) | not provided | not provided | n/a |
+| Low-power example | yes (DC/DC) | yes (default config) | yes | n/a |
+| Crypto, RNG | HAL available through `board.p` | HAL available | HAL available | HAL available |
+| Wi-Fi / other radios | n/a | 802.15.4 via HAL not demonstrated | n/a | n/a |
+
+"Not provided" means no `nucode` example or wrapper; the native HAL peripheral is still reachable through `board.p` when the HAL supports it.
+
+## Flashing methods
+
+| Board | Methods in `cargo nucode flash` | Tested with |
+|---|---|---|
+| NU-40 DK | uf2, swd | mock drives and fake `probe-rs`; no hardware |
+| NU-54V DK | drag-drop-hex, swd | mock drive and fake `probe-rs`; no hardware |
+| NU-80 DK | dfu, swd | fake `dfu-util`; no hardware |
+| modules | swd | fake `probe-rs`; no hardware |

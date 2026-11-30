@@ -9,6 +9,7 @@ pub type Led = nucode_core::Led<Output<'static>>;
 /// An onboard push button (async-capable).
 pub type Button = nucode_core::Button<ExtiInput<'static, Async>>;
 
+#[allow(dead_code)]
 pub(crate) fn led(pin: Peri<'static, impl Pin>, polarity: Polarity) -> Led {
     nucode_core::Led::new(Output::new(pin, Level::Low, Speed::Low), polarity)
 }

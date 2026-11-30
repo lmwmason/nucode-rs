@@ -359,7 +359,8 @@ fn report_size(p: &Project, release: bool, json: bool) -> Result<()> {
             .find(|m| m.name == name)
             .map_or(0, |m| m.length as u64)
     };
-    let (flash_cap, ram_cap) = (cap("FLASH"), cap("RAM"));
+    let storage = p.product.storage.map_or(0, |s| s.length as u64);
+    let (flash_cap, ram_cap) = (cap("FLASH") - storage, cap("RAM"));
     if json {
         println!(
             "{{\"elf\":\"{}\",\"text\":{},\"data\":{},\"bss\":{},\"flash_used\":{},\"flash_total\":{flash_cap},\"ram_used\":{},\"ram_total\":{ram_cap}}}",

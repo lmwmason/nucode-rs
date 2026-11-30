@@ -10,7 +10,15 @@ nucode = { path = "../crates/nucode", features = ["defmt"] }
 embassy-executor = { version = "0.10", features = ["platform-cortex-m", "executor-thread", "defmt"] }
 embassy-time = { version = "0.5", features = ["defmt"] }
 embassy-sync = "0.8"
-cortex-m = { version = "0.7", features = ["critical-section-single-core"] }
+embedded-storage = "0.3"
+embassy-usb = "0.6"
+embassy-futures = "0.1"
+static_cell = "2"
+nrf-sdc = { version = "0.4", default-features = false, features = ["defmt", "peripheral", "central"], optional = true }
+nrf-mpsl = { version = "0.4", default-features = false, features = ["defmt", "critical-section-impl"], optional = true }
+trouble-host = { version = "0.8", default-features = false, features = ["derive", "gatt", "peripheral", "central", "scan", "default-packet-pool", "defmt"], optional = true }
+bt-hci = { version = "0.10", default-features = false, features = ["defmt"], optional = true }
+cortex-m = "0.7"
 cortex-m-rt = "0.7"
 defmt = "1"
 defmt-rtt = "1"
@@ -20,24 +28,141 @@ panic-probe = { version = "1", features = ["print-defmt"] }
 nucode-boards = { path = "../crates/nucode-boards", features = ["std"] }
 
 [features]
-nu32 = ["nucode/nu32", "uart"]
-nu40 = ["nucode/nu40"]
-nu40dk = ["nucode/nu40dk", "leds", "buttons", "uart", "i2c", "spi"]
-nu54 = ["nucode/nu54"]
-nu54v = ["nucode/nu54v"]
-nu54vdk = ["nucode/nu54vdk", "leds", "buttons", "uart", "i2c"]
-nu54np = ["nucode/nu54np"]
-nu80dk = ["nucode/nu80dk", "leds"]
+nu32 = ["nucode/nu32", "nrf", "uart", "cs-single-core"]
+nu32-ble = ["nucode/nu32", "nrf", "uart", "ble", "nrf-sdc?/nrf52832", "nrf-mpsl?/nrf52832"]
+nu40 = ["nucode/nu40", "nrf", "usb", "cs-single-core"]
+nu40-ble = ["nucode/nu40", "nrf", "usb", "ble", "nrf-sdc?/nrf52840", "nrf-mpsl?/nrf52840"]
+nu40dk = ["nucode/nu40dk", "nrf", "leds", "buttons", "uart", "i2c", "spi", "usb", "cs-single-core"]
+nu40dk-ble = ["nucode/nu40dk", "nrf", "leds", "buttons", "uart", "i2c", "spi", "usb", "ble", "nrf-sdc?/nrf52840", "nrf-mpsl?/nrf52840"]
+nu54 = ["nucode/nu54", "nrf", "cs-single-core"]
+nu54v = ["nucode/nu54v", "nrf", "cs-single-core"]
+nu54vdk = ["nucode/nu54vdk", "nrf", "leds", "buttons", "uart", "i2c", "cs-single-core"]
+nu54np = ["nucode/nu54np", "nrf", "cs-single-core"]
+nu80dk = ["nucode/nu80dk", "leds", "cs-single-core"]
+nrf = []
+cs-single-core = ["cortex-m/critical-section-single-core"]
 leds = []
 buttons = []
 uart = []
 i2c = []
 spi = []
+usb = []
+ble = ["dep:nrf-sdc", "dep:nrf-mpsl", "dep:trouble-host", "dep:bt-hci"]
 
 [[example]]
 name = "blinky"
 path = "blinky.rs"
 required-features = ["leds"]
+
+[[example]]
+name = "button"
+path = "button.rs"
+required-features = ["leds", "buttons"]
+
+[[example]]
+name = "gpio_input"
+path = "gpio_input.rs"
+required-features = ["leds", "buttons"]
+
+[[example]]
+name = "uart"
+path = "uart.rs"
+required-features = ["uart", "nrf"]
+
+[[example]]
+name = "i2c_scan"
+path = "i2c_scan.rs"
+required-features = ["i2c", "nrf"]
+
+[[example]]
+name = "sensor_imu"
+path = "sensor_imu.rs"
+required-features = ["i2c", "nrf"]
+
+[[example]]
+name = "spi"
+path = "spi.rs"
+required-features = ["spi", "nrf"]
+
+[[example]]
+name = "timers"
+path = "timers.rs"
+required-features = []
+
+[[example]]
+name = "multitask"
+path = "multitask.rs"
+required-features = ["leds"]
+
+[[example]]
+name = "storage"
+path = "storage.rs"
+required-features = []
+
+[[example]]
+name = "pwm"
+path = "pwm.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "adc"
+path = "adc.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "watchdog"
+path = "watchdog.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "low_power"
+path = "low_power.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "usb_serial"
+path = "usb_serial.rs"
+required-features = ["usb"]
+
+[[example]]
+name = "ble_peripheral"
+path = "ble_peripheral.rs"
+required-features = ["ble"]
+
+[[example]]
+name = "ble_central"
+path = "ble_central.rs"
+required-features = ["ble"]
+
+[[example]]
+name = "bench_gpio_toggle"
+path = "bench_gpio_toggle.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "bench_irq_latency"
+path = "bench_irq_latency.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "bench_timer_accuracy"
+path = "bench_timer_accuracy.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "bench_sched_overhead"
+path = "bench_sched_overhead.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "bench_startup"
+path = "bench_startup.rs"
+required-features = ["nrf"]
+
+[[example]]
+name = "bench_uart_throughput"
+path = "bench_uart_throughput.rs"
+required-features = ["uart", "nrf"]
 
 [profile.release]
 debug = 2
