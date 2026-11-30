@@ -32,12 +32,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-        with: { targets: thumbv7em-none-eabihf }
-      - run: cd examples && cargo fetch --target thumbv7em-none-eabihf
+        with: { targets: thumbv7em-none-eabihf, components: rustfmt }
       - run: |
-          cd examples && cargo build --example blinky --features nu80dk --target thumbv7em-none-eabihf
-          gen=$(ls target/thumbv7em-none-eabihf/debug/build/embassy-stm32-*/out/_generated.rs | head -1)
-          cd .. && python3 tools/gen_boards.py --stm32-generated "examples/$gen"
+          cd examples && cargo build --release --example blinky --features nu80dk --target thumbv7em-none-eabihf
+          cd ..
+          gen=$(find examples/target -name _generated.rs -path "*embassy-stm32*" | head -1)
+          python3 tools/gen_boards.py --stm32-generated "$gen"
+          (cd crates/nucode && cargo fmt)
           git diff --exit-code crates/nucode/src/boards
   project-templates:
     runs-on: ubuntu-latest

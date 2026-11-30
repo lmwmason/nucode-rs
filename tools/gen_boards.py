@@ -235,7 +235,9 @@ def main():
         prod["hal_features"] = feats
         if prod["hal"] == "embassy-stm32" and stm32 is None:
             sys.exit("pass --stm32-generated <embassy-stm32 _generated.rs> to generate STM32 boards")
-        open(os.path.join(OUT, f"{prod['id']}.rs"), "w").write(gen(prod, stm32))
+        text = gen(prod, stm32)
+        with open(os.path.join(OUT, f"{prod['id']}.rs"), "w") as f:
+            f.write(text)
         ids.append(prod["id"])
     print("generated:", " ".join(ids))
 
