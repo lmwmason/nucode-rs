@@ -15,6 +15,9 @@ Dates are 2026-11-30 (development session). Every result below was produced by t
 | Generated-code drift | `crates/cargo-nucode/tests/generated.rs` | 5 tests checking generated boards against the catalog |
 | HIL harness | `tools/hil/test_harness.sh` | passes (fake probe) |
 | Cross-compile, release | `tools/check-all.sh` | all 11 configurations built: nu32 (13 examples), nu40 (12), nu40dk (21), nu54 (11), nu54v (11), nu54vdk (19), nu54np (11), nu80dk (4), plus BLE variants nu32/nu40/nu40dk (`ble_peripheral`, `ble_central`) |
+| Project scaffolding end to end | `cargo nucode new app --board nu40dk|nu80dk --nucode-path <repo>` from outside the repo, then `cargo nucode build --release` | both built (NU-40 DK: 10,204 B flash; NU-80 DK: 9,048 B flash) |
+| Generated-code drift | `tools/gen_boards.py` then `git diff` | no differences |
+| Rustdoc | `cargo doc --no-deps --features nu40dk --target thumbv7em-none-eabihf` in `crates/nucode` | builds |
 | Size benchmark | `tools/bench-size.sh` | measured; see [`benchmarks.md`](benchmarks.md) |
 
 Not run: GitHub Actions, `cargo deny`, `cargo doc` for the embedded crate, anything on hardware.
