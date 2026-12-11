@@ -32,6 +32,19 @@ Earlier conclusions on licensing, documentation and the boot chain were too pess
 - **Prebuilt boot and KM0 binaries exist.** [Ameba-AIoT/ameba-arduino-d](https://github.com/Ameba-AIoT/ameba-arduino-d) (GitHub reports an MIT licence for the repository) ships `km0_boot_all.bin`, `km4_boot_all.bin`, `km0_image2_all.bin` and `imgtool_flashloader_amebad.bin`. I did not verify the terms of the individual binaries.
 - **Still no Rust support upstream.** `ameba-rust` supports only RTL8721F; no SVD exists for AmebaD.
 
+## Image container format (read from Realtek-built files)
+
+Parsed from `km0_boot_all.bin`, `km4_boot_all.bin` and `km0_image2_all.bin` in `ameba-arduino-d/Ameba_misc/Image_Releated` (2026-12-12). An image is a chain of sections; each section is a 32-byte header followed by `size` payload bytes:
+
+| Offset | Size | Meaning |
+|---|---|---|
+| 0x00 | 8 | signature: `0x35393138 0x31313738` for image 2, `0x96969999 0xfc66cc3f` for boot images (little-endian words) |
+| 0x08 | 4 | payload size in bytes |
+| 0x0C | 4 | destination address |
+| 0x10 | 16 | `0xFFFFFFFF` |
+
+Observed chains: `km0_image2_all.bin` = {size 0x176E0 at 0x0C000020 (KM0 XIP flash text), size 0x2330 at 0x00083000 (KM0 RAM)} then `0xFF` padding to a 4 KiB multiple (106496 bytes); `km0_boot_all.bin` = {0x7F0 at 0x08000020, 0x964 at 0x00082000}; `km4_boot_all.bin` = {0 at 0x08004020, 0x1128 at 0x1007D000}. The addresses match the regions in `ameba_layout.ld`. This was checked only by parsing and re-reading those three files; no image has been generated or flashed, and nothing says whether the boot ROM also checks a hash or signature when secure boot is off.
+
 ## What still blocks a Rust port
 
 1. **Nothing can be tested.** There is no NU-87 board here. The boot path (KM0 boot, then KM4 boot, then image 2) and every register write would be unverified, and a wrong image only shows up on hardware.
