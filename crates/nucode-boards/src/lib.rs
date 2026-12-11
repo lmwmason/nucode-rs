@@ -40,6 +40,8 @@ pub enum Class {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Family {
     Nrf52,
+    Nrf53,
+    Nrf91,
     Nrf54L,
     Nrf54Lm,
     Stm32F4,

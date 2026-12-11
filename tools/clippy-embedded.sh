@@ -4,7 +4,7 @@ set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 declare -A TARGET=(
   [nu32]=thumbv7em-none-eabihf [nu40]=thumbv7em-none-eabihf [nu40dk]=thumbv7em-none-eabihf
-  [nu54]=thumbv8m.main-none-eabihf [nu54v]=thumbv8m.main-none-eabihf [nu54vdk]=thumbv8m.main-none-eabihf
+  [nu53]=thumbv8m.main-none-eabihf [nu95]=thumbv8m.main-none-eabihf [nu54]=thumbv8m.main-none-eabihf [nu54v]=thumbv8m.main-none-eabihf [nu54vdk]=thumbv8m.main-none-eabihf
   [nu54np]=thumbv8m.main-none-eabihf [nu80dk]=thumbv7em-none-eabihf
 )
 fail=0

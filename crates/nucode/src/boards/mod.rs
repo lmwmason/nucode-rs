@@ -13,8 +13,10 @@ macro_rules! board {
 board!("nu32", nu32);
 board!("nu40", nu40);
 board!("nu40dk", nu40dk);
+board!("nu53", nu53);
 board!("nu54", nu54);
 board!("nu54v", nu54v);
 board!("nu54vdk", nu54vdk);
 board!("nu54np", nu54np);
 board!("nu80dk", nu80dk);
+board!("nu95", nu95);

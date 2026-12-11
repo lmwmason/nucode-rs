@@ -25,10 +25,10 @@ Arduino-like on the surface; underneath it is [Embassy](https://embassy.dev) wit
 
 | | |
 |---|---|
-| Supported (compile-verified) | NU-32, NU-40, NU-40 DK, NU-54V, NU-54V DK, NU-80 DK |
+| Supported (compile-verified) | NU-32, NU-40, NU-40 DK, NU-53, NU-54V, NU-54V DK, NU-80 DK, NU-95 |
 | Experimental | NU-54 (nRF54L05), NU-54NP (nRF54LM20B) |
-| Blocked, with reasons | NU53, NU57, NU71, NU72, NU95, NU-87 TinyDK (MCU not named); NU-87 / RTL8720DF ([why](docs/rtl8720df.md)) |
-| Not MCU targets | NU-80 (SX1280 radio), NC-M8P (Linux SoM), NU-DAP, NU-HC, JTAG Adapter, NU-IMU |
+| Blocked, with reasons | NU57, NU71 (documentation pages are empty); NU-87 and NU-87 TinyDK (RTL8720DF, no Rust HAL: [why](docs/rtl8720df.md)) |
+| Not MCU targets | NU-72 (nRF7002 Wi-Fi companion IC), NU-80 (SX1280 radio), NC-M8P (Linux SoM), NU-DAP, NU-HC, JTAG Adapter, NU-IMU |
 
 ## What is in the repository
 

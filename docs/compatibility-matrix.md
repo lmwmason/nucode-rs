@@ -11,13 +11,17 @@ Status vocabulary: **hardware-verified** (run on a board, evidence stored), **co
 | NU-32 | module | thumbv7em-none-eabihf | embassy-nrf | compile-verified (13 examples + BLE) |
 | NU-40 | module | thumbv7em-none-eabihf | embassy-nrf | compile-verified (12 examples + BLE) |
 | NU-40 DK | dev board | thumbv7em-none-eabihf | embassy-nrf | compile-verified (21 examples + BLE) |
+| NU-53 (nRF5340) | module | thumbv8m.main-none-eabihf | embassy-nrf | compile-verified (11 examples); application core only, network core not programmed |
 | NU-54 (nRF54L05) | module | thumbv8m.main-none-eabihf | embassy-nrf | experimental: compile-verified (11 examples), no probe-rs target |
 | NU-54V (nRF54L15) | module | thumbv8m.main-none-eabihf | embassy-nrf | compile-verified (11 examples) |
 | NU-54V DK | dev board | thumbv8m.main-none-eabihf | embassy-nrf | compile-verified (19 examples) |
 | NU-54NP (nRF54LM20B) | module | thumbv8m.main-none-eabihf | embassy-nrf (LM20A) | experimental: compile-verified (11 examples); LM20B = LM20A unverified, SAADC pin list mismatch, see [`upstream-support.md`](upstream-support.md) |
 | NU-80 DK | dev board | thumbv7em-none-eabihf | embassy-stm32 | compile-verified (4 examples) |
-| NU53, NU57, NU71, NU72, NU95, NU-87 TinyDK | module / dev board | unknown | none | blocked: MCU not named; datasheets unreachable |
-| NU-87 (RTL8720DF) | module | thumbv8m.main-none-eabihf (KM4) | none | blocked: no SVD, unclear header license, boot chain untraced; see [`rtl8720df.md`](rtl8720df.md) |
+| NU-95 (nRF9151) | module | thumbv8m.main-none-eabihf | embassy-nrf | compile-verified (11 examples); GPIO and CPU only, no LTE modem or GNSS |
+| NU57, NU71 | module | unknown | none | blocked: documentation pages are empty (NU57 has only a file attachment that returns 404) |
+| NU-87 TinyDK | dev board | thumbv8m.main-none-eabihf (KM4) | none | blocked: page has no MCU text or pin table, only start-guide PDFs; presumably RTL8720DF |
+| NU-87 (RTL8720DF) | module | thumbv8m.main-none-eabihf (KM4) | none | blocked: MCU and pin table confirmed on the NU-87 page, but no Rust PAC or SVD, unclear header license, boot chain untraced; see [`rtl8720df.md`](rtl8720df.md) |
+| NU-72 (nRF7002) | Wi-Fi companion IC module | n/a | n/a | not an MCU target: needs an external host over SPI/QSPI |
 | NU-80 (SX1280) | RF transceiver | n/a | n/a | not an MCU target |
 | NC-M8P | Linux SoM | n/a | n/a | not an MCU target |
 | NU-DAP, NU-HC, JTAG Adapter | accessory | n/a | n/a | not an MCU target |

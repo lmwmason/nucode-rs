@@ -319,7 +319,7 @@ mod tests {
         for (id, needle) in [
             ("nu80", "transceiver"),
             ("ncm8p", "Linux"),
-            ("nu53", "MCU not named"),
+            ("nu57", "GitBook file attachment"),
             ("nuimu", "sensor"),
         ] {
             let e = render("d", Product::find(id).unwrap(), &opts())

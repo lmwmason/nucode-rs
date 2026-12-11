@@ -24,13 +24,13 @@ Classification (`nucode-boards::Class`) separates what a product *is* from what 
 | `nu54vdk` | NU-54V DK | dev board | nRF54L15, onboard CMSIS-DAP | as above | Zephyr `nucode_nu54`; [DTS repo](https://github.com/Nucode01/NU54DK_Zephyr_DTS); [page](https://nucode.gitbook.io/nuseries/dks/nu-54v-dk) | supported |
 | `nu54np` | NU-54NP | module | nRF54LM20B, Cortex-M33 + RISC-V + NPU | 2036 KB, 512 KB | [page](https://nucode.gitbook.io/nuseries/modules/nu-54np) | experimental (HAL/probe-rs know only LM20A) |
 | `nu80dk` | NU-80 DK | dev board | STM32F411CE, Cortex-M4F | 512 KB flash, 128 KB SRAM | [start guide](https://stnucodepublic.blob.core.windows.net/public/NU80DK_StartGuide-ENv1.0.pdf) (STM32CubeMX walkthrough names STM32F411CEU6) | supported |
-| `nu53` | NU53 | module | "ARM CPU (dual core), BLE, USB", part not named | not stated | [page](https://nucode.gitbook.io/nuseries/modules/nu53) | blocked |
-| `nu57` | NU57 | module | not stated | not stated | [page](https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu57) | blocked |
+| `nu53` | NU-53 | module | nRF5340, dual Cortex-M33 (app + network) | app: 1 MB flash, 512 KB RAM; net: 256 KB, 64 KB | [page](https://nucode.gitbook.io/nuseries/modules/nu-53) (pin table P0.xx/P1.xx) | supported (app core only) |
+| `nu57` | NU57 | module | not stated | not stated | [page](https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu57) (empty, file attachment returns 404) | blocked |
 | `nu71` | NU71 | module | not stated | not stated | title only | blocked |
-| `nu72` | NU72 | module | not named; pages copy the NU-32 (nRF52832) text | "512 KB (+cache) + 64 KB" per summary | [page](https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu72) | blocked |
-| `nu87` | NU-87 | module | RTL8720DF (KM4 M33 + KM0 M23), Wi-Fi + BLE | 4 MB flash, 512+64 KB SRAM | [page](https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu-87) | blocked, see [`rtl8720df.md`](rtl8720df.md) |
+| `nu72` | NU-72 | Wi-Fi companion module | Nordic nRF7002 (Wi-Fi 6 IC, no application processor) | n/a | [page](https://nucode.gitbook.io/nuseries/modules/nu-72) (QSPI pin table) | not an MCU target |
+| `nu87` | NU-87 | module | RTL8720DF (KM4 M33 + KM0 M23), Wi-Fi + BLE | 4 MB flash, 512+64 KB SRAM | [page](https://nucode.gitbook.io/nuseries/modules/nu-87) (31-pad table with PA/PB functions) | blocked, see [`rtl8720df.md`](rtl8720df.md) |
 | `nu87tinydk` | NU-87 TinyDK | dev board | not stated (presumably NU-87) | not stated | pin layout "in preparation" | blocked |
-| `nu95` | NU95 (LTE-M/NB-IoT) | module | not stated | not stated | title only | blocked |
+| `nu95` | NU-95 (LTE-M/NB-IoT) | module | nRF9151-LACA (ordering code NCRC95N01GIS), Cortex-M33 | 1 MB flash, 256 KB RAM | [page](https://nucode.gitbook.io/nuseries/modules/nu-95) (pin table P0.00 to P0.31) | supported (CPU and GPIO only) |
 | `nu80` | NU-80 module | RF transceiver | Semtech SX1280 (no MCU) | n/a | [page](https://nucode.gitbook.io/nuseries/modules/nu-80) | not an MCU target |
 | `ncm8p` | NC-M8P | Linux SoM | 4x Cortex-A53 + Cortex-M7, NPU; SoC vendor not named | 32 GB eMMC, 32 MB QSPI, 6 GB LPDDR4 | [page](https://nucode.gitbook.io/nuseries/modules/nc-m8p-system-on-module) | not an MCU target |
 | `nudap` | NU-DAP | accessory | programmer for NU-54V DK drag-and-drop | n/a | [page](https://nucode.gitbook.io/nuseries/devices/nu-dap) | n/a |

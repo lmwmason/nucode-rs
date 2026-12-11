@@ -53,6 +53,10 @@ const NORDIC_DTS_54L: &str =
     "https://github.com/zephyrproject-rtos/zephyr/blob/main/dts/vendor/nordic/nrf54l_05_10_15.dtsi";
 const STM32_METAPAC: &str = "https://docs.rs/stm32-metapac/21.0.0 (stm32f411ce metadata)";
 
+const NU53_PAGE: &str = "https://nucode.gitbook.io/nuseries/modules/nu-53";
+const NU95_PAGE: &str = "https://nucode.gitbook.io/nuseries/modules/nu-95";
+const NU72_PAGE: &str = "https://nucode.gitbook.io/nuseries/modules/nu-72";
+
 const NRF_FEATURES_52: &[&str] = &["time-driver-rtc1", "gpiote"];
 
 pub static NRF52832: Mcu = Mcu {
@@ -108,6 +112,66 @@ pub static NRF52840: Mcu = Mcu {
         EMBASSY_NRF,
         "https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html",
         "probe-rs 0.32.0 `chip list`",
+    ],
+};
+
+pub static NRF5340: Mcu = Mcu {
+    part: "nRF5340",
+    family: Family::Nrf53,
+    arch: Arch::CortexM33,
+    ports: ports(&[pd(0, 32), pd(1, 16)]),
+    memory: &[
+        MemoryRegion {
+            name: "FLASH",
+            origin: 0,
+            length: 1024 * 1024,
+        },
+        MemoryRegion {
+            name: "RAM",
+            origin: RAM,
+            length: 512 * 1024,
+        },
+    ],
+    probe_rs_chip: Some("nRF5340_xxAA"),
+    hal: Hal {
+        krate: "embassy-nrf",
+        version: "0.11",
+        features: &["nrf5340-app-s", NRF_FEATURES_52[0], NRF_FEATURES_52[1]],
+    },
+    sources: &[
+        NU53_PAGE,
+        EMBASSY_NRF,
+        "probe-rs 0.32.0 `chip list` (nRF5340_xxAA)",
+    ],
+};
+
+pub static NRF9151: Mcu = Mcu {
+    part: "nRF9151",
+    family: Family::Nrf91,
+    arch: Arch::CortexM33,
+    ports: ports(&[pd(0, 32)]),
+    memory: &[
+        MemoryRegion {
+            name: "FLASH",
+            origin: 0,
+            length: 1024 * 1024,
+        },
+        MemoryRegion {
+            name: "RAM",
+            origin: RAM,
+            length: 256 * 1024,
+        },
+    ],
+    probe_rs_chip: Some("nRF9151_xxAA"),
+    hal: Hal {
+        krate: "embassy-nrf",
+        version: "0.11",
+        features: &["nrf9151-s", NRF_FEATURES_52[0], NRF_FEATURES_52[1]],
+    },
+    sources: &[
+        NU95_PAGE,
+        EMBASSY_NRF,
+        "probe-rs 0.32.0 `chip list` (nRF9151_xxAA)",
     ],
 };
 
@@ -497,55 +561,84 @@ macro_rules! blocked {
     };
 }
 
-pub static NU53: Product = blocked!(
-    "nu53",
-    "NUCODE NU53 module",
-    Class::McuModule,
-    "MCU not named: the page says only 'ARM CPU (dual core), BLE, USB'; the datasheet is a GitBook attachment that returns 404",
-    "https://nucode.gitbook.io/nuseries/modules/nu53"
-);
+pub static NU53: Product = Product {
+    id: "nu53",
+    name: "NUCODE NU-53 module (nRF5340)",
+    class: Class::McuModule,
+    mcu: Some(&NRF5340),
+    app_memory: None,
+    storage: Some(MemoryRegion { name: "STORAGE", origin: 0xFC000, length: 0x4000 }),
+    leds: &[],
+    buttons: &[],
+    peripherals: &[],
+    flash_methods: &[SWD_PROBE],
+    support: Support::Supported(Status::Implemented),
+    sources: &[NU53_PAGE, "https://nucode.gitbook.io/nuseries/modules/nu53"],
+    extra_hal_features: &[],
+    notes: "Application core only (1 MB flash, 512 KB RAM per the product page); the 256 KB network core is not programmed and stays in reset, so BLE and 802.15.4 are unavailable. P0.02 and P0.03 are shared with the NFC pads.",
+};
 pub static NU57: Product = blocked!(
     "nu57",
     "NUCODE NU57 module",
     Class::McuModule,
-    "No text on the product page; the only file is a GitBook attachment that returns 404",
+    "Product page holds no text, only a GitBook file attachment that returns 404; NU57 is not in the module comparison and the docs search finds nothing else",
     "https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu57"
 );
 pub static NU71: Product = blocked!(
     "nu71",
     "NUCODE NU71 module",
     Class::McuModule,
-    "Product page contains only the title",
+    "Product page contains only the title; the documentation search returns no other NU71 content",
     "https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu71"
 );
-pub static NU72: Product = blocked!(
-    "nu72",
-    "NUCODE NU72 module",
-    Class::McuModule,
-    "Pages copy the NU-32 (nRF52832) text and never name the NU72's own MCU; no pin table",
-    "https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu72"
-);
+pub static NU72: Product = Product {
+    id: "nu72",
+    name: "NUCODE NU-72 module (Nordic nRF7002 Wi-Fi 6 companion IC)",
+    class: Class::RfTransceiver,
+    mcu: None,
+    app_memory: None,
+    storage: None,
+    leds: &[],
+    buttons: &[],
+    peripherals: &[],
+    flash_methods: &[],
+    support: Support::NotApplicable(
+        "Wi-Fi 6 companion IC module with no application processor: it needs an external host MCU over SPI or QSPI (pins QSPI_CLK/SS/DATA0-3, HOST_IRQ, BUCK_EN, COEX_*), so there is no firmware to build for it",
+    ),
+    sources: &[NU72_PAGE, GITBOOK],
+    extra_hal_features: &[],
+    notes: "Pair it with an nRF53/54 host; an Embassy driver for the nRF7002 is not part of this SDK.",
+};
 pub static NU87: Product = blocked!(
     "nu87",
     "NUCODE NU-87 module (RTL8720DF)",
     Class::McuModule,
-    "RTL8720DF has no Rust HAL or PAC, and Realtek publishes no RTL8720DF SVD; see docs/rtl8720df.md",
-    "https://nucode.gitbook.io/nuseries/modules-1/wifi-+-ble-combo-module/nu-87"
+    "MCU confirmed as RTL8720DF (KM4 Cortex-M33 class + KM0 Cortex-M23 class, 4 MB flash), but it has no Rust HAL or PAC and Realtek publishes no RTL8720DF SVD; see docs/rtl8720df.md",
+    "https://nucode.gitbook.io/nuseries/modules/nu-87"
 );
 pub static NU87_TINYDK: Product = blocked!(
     "nu87tinydk",
     "NUCODE NU-87 TinyDK",
     Class::DevelopmentBoard,
-    "Pin layout 'in preparation' and MCU not stated on the page; presumably an NU-87 (RTL8720DF) kit",
+    "The page has no MCU text and no pin table, only start-guide PDFs; NU-87 TinyDK is presumably an RTL8720DF kit, which has no Rust HAL (see docs/rtl8720df.md)",
     "https://nucode.gitbook.io/nuseries/dks-1/nu-87-tinydk"
 );
-pub static NU95: Product = blocked!(
-    "nu95",
-    "NUCODE NU95 (LTE-M / NB-IoT)",
-    Class::McuModule,
-    "Product page contains only the title",
-    "https://nucode.gitbook.io/nuseries/lte-m-nb-iot/nu95"
-);
+pub static NU95: Product = Product {
+    id: "nu95",
+    name: "NUCODE NU-95 module (nRF9151 LTE-M / NB-IoT)",
+    class: Class::McuModule,
+    mcu: Some(&NRF9151),
+    app_memory: None,
+    storage: Some(MemoryRegion { name: "STORAGE", origin: 0xFC000, length: 0x4000 }),
+    leds: &[],
+    buttons: &[],
+    peripherals: &[],
+    flash_methods: &[SWD_PROBE],
+    support: Support::Supported(Status::Implemented),
+    sources: &[NU95_PAGE, "https://nucode.gitbook.io/nuseries/lte-m-nb-iot/nu95"],
+    extra_hal_features: &[],
+    notes: "Built as secure-world firmware from address 0 with no bootloader or Nordic modem library, so the LTE modem and GNSS are not usable from this SDK; only the application CPU and its GPIO P0.00 to P0.31 are. Module ordering code NCRC95N01GIS (nRF9151-LACA).",
+};
 
 pub static NU80: Product = Product {
     id: "nu80",

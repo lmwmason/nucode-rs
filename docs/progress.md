@@ -37,4 +37,8 @@ Not run: GitHub Actions, `cargo deny`, `cargo doc` for the embedded crate, anyth
 - embassy-nrf's nRF54LM20 SAADC inputs appear copied from the nRF54L15 and disagree with the NU-54NP pin table (candidate upstream fix).
 - probe-rs 0.32.0 has no nRF54L05 or nRF54LM20B target.
 - `critical-section` implementations from `nrf-mpsl` and `cortex-m` cannot coexist, hence the `*-ble` example variants.
-- GitBook datasheet attachments are not retrievable (404), which blocks six products.
+- GitBook file attachments (datasheets) return 404. The `.md` version of each module page (append `.md` to the URL) and the site search MCP exposed the MCU and pin tables for NU-53, NU-72, NU-87 and NU-95; NU57 and NU71 pages are empty.
+
+## 2026-12-12: previously blocked products re-researched
+
+Appending `.md` to GitBook page URLs and using the site's documentation-search MCP surfaced module pages that the earlier pass missed. Results: NU-53 = nRF5340, NU-95 = nRF9151-LACA, NU-72 = nRF7002 Wi-Fi companion IC (not an MCU), NU-87 = RTL8720DF with a published pad table. NU57 and NU71 pages are empty. NU-53 and NU-95 were added to the SDK; every example cross-compiles for both (`tools/check-all.sh nu53 nu95`), embedded clippy is clean and `cargo nucode new` projects build. Nothing is hardware-verified.

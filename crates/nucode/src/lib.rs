@@ -26,11 +26,13 @@
     feature = "nu32",
     feature = "nu40",
     feature = "nu40dk",
+    feature = "nu53",
     feature = "nu54",
     feature = "nu54v",
     feature = "nu54vdk",
     feature = "nu54np",
-    feature = "nu80dk"
+    feature = "nu80dk",
+    feature = "nu95"
 )))]
 compile_error!(
     "select one board feature, for example `nu40dk`; `cargo nucode new` does this for you"

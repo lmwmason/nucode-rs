@@ -1,6 +1,6 @@
 # RTL8720DF (NU-87) support investigation
 
-Date: 2026-11-30. Sources were read, not executed. Verdict: **blocked** on documentation and licensing questions, not on Rust tooling. Nothing is declared supported.
+Date: 2026-11-30, updated 2026-12-12. Sources were read, not executed. Verdict: **blocked** on documentation and licensing questions, not on Rust tooling. Nothing is declared supported.
 
 ## What the chip is, per public sources
 
@@ -28,7 +28,7 @@ Memory map from the SDK linker scripts (`rlx8721d_layout_tz.ld`): flash XIP at 0
 2. **No SVD and no public datasheet** for RTL8720DF, so generated or hand-written register code could not be checked against an authoritative source.
 3. **Boot chain is unverified.** Images need a 32-byte header (signature words 0x35393138 / 0x31313738, size, load address) and the KM0 boot ROM starts first. How KM4's entry point is taken and what minimal KM0 firmware is required was not traced, and cannot be tested without hardware.
 4. **Wi-Fi and BLE** need Realtek's proprietary KM0 firmware and libraries (`lib_wlan*.a`), which cannot be reproduced in Rust. Only plain GPIO/UART/timer code could ever be Rust-only.
-5. Board facts for NU-87 (console UART, pin map, flash chip) are not published: the TinyDK pin layout is "in preparation".
+5. The NU-87 module page does publish a 31-pad table (<https://nucode.gitbook.io/nuseries/modules/nu-87>), for example PA7/PA8 = LOGUART TX/RX, PA25/PA26 = USB or LP_I2C, PB3 = SWD_CLK, with boot-strap pads PA7 (UART download), PA27 (normal/test mode) and PA30 (regulator mode). The TinyDK page has no pin table and no MCU text, only start-guide PDFs. Console UART choice and flash chip remain unpublished.
 
 ## Next steps that would unblock it
 

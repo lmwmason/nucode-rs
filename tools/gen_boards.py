@@ -10,7 +10,8 @@ import glob, json, os, re, subprocess, sys, tomllib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "crates/nucode/src/boards")
 NRF_FILES = {"nrf52832": "nrf52832", "nrf52840": "nrf52840", "nrf54l05-app-s": "nrf54l05_app",
-             "nrf54l15-app-s": "nrf54l15_app", "nrf54lm20-app-s": "nrf54lm20_app"}
+             "nrf54l15-app-s": "nrf54l15_app", "nrf54lm20-app-s": "nrf54lm20_app",
+             "nrf5340-app-s": "nrf5340_app", "nrf9151-s": "nrf9120"}
 
 
 def registry_dir(prefix):
@@ -128,7 +129,7 @@ def gen(prod, stm32_path):
         if not is_nrf:
             flash_periph = "FLASH"
         else:
-            flash_periph = "NVMC" if any(f in ("nrf52832", "nrf52840") for f in prod["hal_features"]) else "RRAMC"
+            flash_periph = "NVMC" if any(f in ("nrf52832", "nrf52840", "nrf5340-app-s", "nrf9151-s") for f in prod["hal_features"]) else "RRAMC"
         claimed.add(flash_periph)
     unknown = claimed - set(names)
     if unknown:

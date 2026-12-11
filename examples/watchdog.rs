@@ -6,13 +6,13 @@ use nucode::hal::wdt::{Config, HaltConfig, SleepConfig, Watchdog};
 use nucode::prelude::*;
 use panic_probe as _;
 
-#[cfg(chip_nrf52)]
+#[cfg(any(chip_nrf52, chip_nrf91))]
 macro_rules! wdt_instance {
     ($board:expr) => {
         $board.p.WDT
     };
 }
-#[cfg(not(chip_nrf52))]
+#[cfg(any(chip_nrf53, chip_nrf54))]
 macro_rules! wdt_instance {
     ($board:expr) => {
         $board.p.WDT0

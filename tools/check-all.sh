@@ -5,11 +5,11 @@ set -u
 cd "$(dirname "$0")/../examples"
 declare -A TARGET=(
   [nu32]=thumbv7em-none-eabihf [nu40]=thumbv7em-none-eabihf [nu40dk]=thumbv7em-none-eabihf
-  [nu54]=thumbv8m.main-none-eabihf [nu54v]=thumbv8m.main-none-eabihf [nu54vdk]=thumbv8m.main-none-eabihf
+  [nu53]=thumbv8m.main-none-eabihf [nu95]=thumbv8m.main-none-eabihf [nu54]=thumbv8m.main-none-eabihf [nu54v]=thumbv8m.main-none-eabihf [nu54vdk]=thumbv8m.main-none-eabihf
   [nu54np]=thumbv8m.main-none-eabihf [nu80dk]=thumbv7em-none-eabihf
   [nu32-ble]=thumbv7em-none-eabihf [nu40-ble]=thumbv7em-none-eabihf [nu40dk-ble]=thumbv7em-none-eabihf
 )
-boards=("$@"); [ ${#boards[@]} -eq 0 ] && boards=(nu32 nu40 nu40dk nu54 nu54v nu54vdk nu54np nu80dk nu32-ble nu40-ble nu40dk-ble)
+boards=("$@"); [ ${#boards[@]} -eq 0 ] && boards=(nu32 nu40 nu40dk nu53 nu95 nu54 nu54v nu54vdk nu54np nu80dk nu32-ble nu40-ble nu40dk-ble)
 fail=0
 for b in "${boards[@]}"; do
   t=${TARGET[$b]}

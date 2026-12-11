@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: [nu32, nu40, nu40dk, nu54, nu54v, nu54vdk, nu54np, nu80dk, nu32-ble, nu40-ble, nu40dk-ble]
+        board: [nu32, nu40, nu40dk, nu53, nu95, nu54, nu54v, nu54vdk, nu54np, nu80dk, nu32-ble, nu40-ble, nu40dk-ble]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

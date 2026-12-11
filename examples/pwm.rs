@@ -10,13 +10,13 @@ use panic_probe as _;
 #[path = "spare.rs"]
 mod spare;
 
-#[cfg(chip_nrf52)]
+#[cfg(any(chip_nrf52, chip_nrf53, chip_nrf91))]
 macro_rules! pwm_instance {
     ($board:expr) => {
         $board.p.PWM0
     };
 }
-#[cfg(not(chip_nrf52))]
+#[cfg(any(chip_nrf54, chip_stm32))]
 macro_rules! pwm_instance {
     ($board:expr) => {
         $board.p.PWM20

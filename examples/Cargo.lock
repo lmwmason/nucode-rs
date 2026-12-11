@@ -1156,7 +1156,7 @@ dependencies = [
 
 [[package]]
 name = "nucode"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "defmt 1.2.0",
  "embassy-executor",
@@ -1173,11 +1173,11 @@ dependencies = [
 
 [[package]]
 name = "nucode-boards"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "nucode-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "embedded-hal 1.0.0",
  "embedded-hal-async",
@@ -1210,7 +1210,7 @@ dependencies = [
 
 [[package]]
 name = "nucode-macros"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",

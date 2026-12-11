@@ -253,7 +253,7 @@ mod tests {
 
     #[test]
     fn blocked_product_json_carries_reason() {
-        let j = product_json(Product::find("nu53").unwrap());
+        let j = product_json(Product::find("nu57").unwrap());
         assert!(
             j.contains("\"support\":\"blocked\"")
                 && j.contains("\"reason\":")

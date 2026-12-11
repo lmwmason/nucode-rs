@@ -96,8 +96,8 @@ fn boards_lists_every_product_and_its_support() {
     let t = out(&o);
     assert!(o.status.success());
     for id in [
-        "nu32", "nu40", "nu40dk", "nu54", "nu54v", "nu54vdk", "nu54np", "nu80dk", "nu53", "nu87",
-        "nu80", "ncm8p", "nuimu",
+        "nu32", "nu40", "nu40dk", "nu54", "nu54v", "nu54vdk", "nu54np", "nu80dk", "nu53", "nu95",
+        "nu87", "nu80", "ncm8p", "nuimu",
     ] {
         assert!(
             t.lines().any(|l| l.split_whitespace().next() == Some(id)),
@@ -127,7 +127,7 @@ fn info_shows_pins_and_flash_methods() {
 #[test]
 fn info_reports_why_a_product_is_not_a_target() {
     assert!(out(&run(&["info", "nu80"])).contains("not an MCU target"));
-    assert!(out(&run(&["info", "nu53"])).contains("blocked"));
+    assert!(out(&run(&["info", "nu57"])).contains("blocked"));
 }
 
 #[test]
@@ -170,7 +170,7 @@ fn new_creates_a_valid_project_for_every_buildable_board() {
 #[test]
 fn new_refuses_products_that_are_not_mcu_targets() {
     let tmp = Tmp::new("refuse");
-    for id in ["nu80", "ncm8p", "nu53", "nuimu"] {
+    for id in ["nu80", "ncm8p", "nu57", "nuimu"] {
         let o = exe()
             .current_dir(&tmp.0)
             .args(["new", "x", "--board", id])

@@ -16,11 +16,13 @@ fn main() {
     let product = nucode_boards::Product::find(board).expect("known board");
     let family = match product.mcu.expect("buildable board has an MCU").family {
         nucode_boards::Family::Nrf52 => "chip_nrf52",
+        nucode_boards::Family::Nrf53 => "chip_nrf53",
+        nucode_boards::Family::Nrf91 => "chip_nrf91",
         nucode_boards::Family::Nrf54L | nucode_boards::Family::Nrf54Lm => "chip_nrf54",
         _ => "chip_stm32",
     };
     println!("cargo:rustc-cfg={family}");
     println!("cargo:rustc-cfg=board_{board}");
-    println!("cargo:rustc-check-cfg=cfg(chip_nrf52, chip_nrf54, chip_stm32)");
-    println!("cargo:rustc-check-cfg=cfg(board_nu32, board_nu40, board_nu40dk, board_nu54, board_nu54v, board_nu54vdk, board_nu54np, board_nu80dk)");
+    println!("cargo:rustc-check-cfg=cfg(chip_nrf52, chip_nrf53, chip_nrf91, chip_nrf54, chip_stm32)");
+    println!("cargo:rustc-check-cfg=cfg(board_nu32, board_nu40, board_nu40dk, board_nu53, board_nu95, board_nu54, board_nu54v, board_nu54vdk, board_nu54np, board_nu80dk)");
 }

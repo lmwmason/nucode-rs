@@ -2,7 +2,12 @@
 
 Follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/). Pre-1.0: minor versions may break APIs.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-12
+
+### Added
+- NU-53 (nRF5340, application core) and NU-95 (nRF9151, CPU and GPIO) are supported and compile-verified; both were previously blocked because their MCU was not found. The MCU names and pin tables are on their module pages.
+- NU-72 is reclassified as an nRF7002 Wi-Fi companion IC module, not an MCU target.
+- `nucode-boards`: `Family::Nrf53` and `Family::Nrf91`.
 
 ### Added
 - `nucode-boards`: validated catalog of 21 NUCODE products with explicit class and support status (modules, dev kits, RF transceiver, Linux SoM, accessories); optional LEDs/buttons/peripheral maps; reserved storage windows; JSON and linker `memory.x` emission.

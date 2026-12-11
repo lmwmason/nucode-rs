@@ -11,7 +11,7 @@ What remains, in priority order. Items are limited by evidence (documentation, l
 
 ## Needs documentation or vendor answers
 
-5. NU53, NU57, NU71, NU72, NU95, NU-87 TinyDK: the MCU is not named publicly. Ask NUCODE for the datasheets (the GitBook attachments return 404).
+5. NU57 and NU71: the documentation pages are empty (NU57 has only a GitBook file attachment that returns 404). Ask NUCODE which MCU they use. NU-53 (nRF5340) and NU-95 (nRF9151) were resolved on 2026-12-12 from the `.md` versions of their module pages.
 6. NU-80 DK: schematic or pin layout text, the SX1280 wiring, LED polarity, buttons.
 7. NU-87 / RTL8720DF: see [`rtl8720df.md`](rtl8720df.md): licensing clarification from Realtek, an SVD or datasheet, the boot chain.
 8. Nordic nRF54LM20 product specification to settle the SAADC pin list mismatch in embassy-nrf.
