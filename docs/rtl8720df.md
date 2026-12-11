@@ -1,6 +1,6 @@
 # RTL8720DF (NU-87) support investigation
 
-Date: 2026-11-30, updated 2026-12-12. Sources were read, not executed. Verdict: **blocked** on documentation and licensing questions, not on Rust tooling. Nothing is declared supported.
+Date: 2026-11-30, updated 2026-12-12. Sources were read, not executed. Verdict: **blocked** on hardware validation and a register layer that does not exist yet. Documentation and licensing are no longer the obstacle (see the update below). Nothing is declared supported.
 
 ## What the chip is, per public sources
 
@@ -22,19 +22,30 @@ KM4: `-march=armv8-m.main+dsp -mfloat-abi=hard -mfpu=fpv5-sp-d16` in the SDK mak
 
 Memory map from the SDK linker scripts (`rlx8721d_layout_tz.ld`): flash XIP at 0x08000000; KM4 image virtual window 0x0E000020; KM4 non-secure SRAM 0x10005000-0x10077000; KM0 SRAM 0x00080000-0x00090000. A second, non-TrustZone layout (`rlx8721d_layout_is.ld`) exists; which one applies to NU-87 is unknown.
 
-## Why implementation is blocked
+## Update 2026-12-12: what changed
 
-1. **Licensing is contradictory.** The repository carries an Apache-2.0 LICENSE, but individual headers (for example `rtl8721d_uart.h`) state they are "confidential and proprietary property of RealTek" and require written permission. Copying register definitions into a published crate, or generating a PAC from them, is not clearly permitted. Realtek must clarify.
-2. **No SVD and no public datasheet** for RTL8720DF, so generated or hand-written register code could not be checked against an authoritative source.
-3. **Boot chain is unverified.** Images need a 32-byte header (signature words 0x35393138 / 0x31313738, size, load address) and the KM0 boot ROM starts first. How KM4's entry point is taken and what minimal KM0 firmware is required was not traced, and cannot be tested without hardware.
-4. **Wi-Fi and BLE** need Realtek's proprietary KM0 firmware and libraries (`lib_wlan*.a`), which cannot be reproduced in Rust. Only plain GPIO/UART/timer code could ever be Rust-only.
-5. The NU-87 module page does publish a 31-pad table (<https://nucode.gitbook.io/nuseries/modules/nu-87>), for example PA7/PA8 = LOGUART TX/RX, PA25/PA26 = USB or LP_I2C, PB3 = SWD_CLK, with boot-strap pads PA7 (UART download), PA27 (normal/test mode) and PA30 (regulator mode). The TinyDK page has no pin table and no MCU text, only start-guide PDFs. Console UART choice and flash chip remain unpublished.
+Earlier conclusions on licensing, documentation and the boot chain were too pessimistic. New evidence, all read from public sources:
 
-## Next steps that would unblock it
+- **The chip is documented.** Realtek's public *UM0401 RTL872xD Datasheet v2.9* (a copy is hosted at `cdn.sparkfun.com/assets/5/0/5/6/0/UM0401-RTL872xD-Datasheet-v2.9.pdf`) lists RTL8720DF-VA1/VT1 in QFN48 with 4 MB internal flash, in the same table as RTL8720DN, RTL8720DM, RTL8721DM and RTL8722DM. So RTL8720DF is an AmebaD part. The datasheet's strap table matches the NU-87 pad table: PA7 = UART_DOWNLOAD (low = download image over UART), PA27 = NORMAL_MODE_SEL, PA30 = SPS_SEL.
+- **The licensing contradiction does not apply to Realtek's Zephyr HAL.** [Ameba-AIoT/hal_realtek](https://github.com/Ameba-AIoT/hal_realtek) (Apache-2.0 LICENSE) carries `ameba/amebad` with the fwlib register headers, `ameba_layout.ld`, ROM symbol addresses and the KM4 startup source. The three headers I opened (`ameba_uart.h`, `ameba_gpio.h`, `hal_platform.h`) say "Copyright (c) 2024 Realtek Semiconductor Corp. SPDX-License-Identifier: Apache-2.0" and contain no "confidential" wording. I did not audit every file in that directory.
+- **The boot layout is public.** `ameba_layout.ld`: KM4 image 2 executes from flash XIP virtual address 0x0E000020 behind a 0x20-byte header; KM0 image 2 at 0x0C000020; KM0 and KM4 boot loaders at 0x08000020 and 0x08004020; KM4 SRAM from 0x10003000 (non-secure). `ameba_boot.h` defines the `RAM_FUNCTION_START_TABLE` the boot loader reads (RamStartFun, RamWakeupFun, patch functions, FlashStartFun).
+- **Prebuilt boot and KM0 binaries exist.** [Ameba-AIoT/ameba-arduino-d](https://github.com/Ameba-AIoT/ameba-arduino-d) (GitHub reports an MIT licence for the repository) ships `km0_boot_all.bin`, `km4_boot_all.bin`, `km0_image2_all.bin` and `imgtool_flashloader_amebad.bin`. I did not verify the terms of the individual binaries.
+- **Still no Rust support upstream.** `ameba-rust` supports only RTL8721F; no SVD exists for AmebaD.
 
-1. Ask Realtek (or NUCODE) whether RTL8720DF equals RTL8721D silicon and whether the SDK headers may be reused under Apache-2.0.
-2. Obtain the RTL8720DF datasheet/user manual and an SVD, or permission to generate one.
-3. With a board: confirm the KM4 entry/handoff and the image header, then implement `thumbv8m.main-none-eabihf` startup, a minimal register layer for GPIO, UART and timers, and interrupts, modelled on `ameba-rust`.
-4. Add the product to `nucode-boards` with an `Mcu` entry and a new `Family::Rtl8720` HAL once those exist.
+## What still blocks a Rust port
 
-The `Family::Rtl8720` variant already exists in `nucode-boards` so the data model does not need to change.
+1. **Nothing can be tested.** There is no NU-87 board here. The boot path (KM0 boot, then KM4 boot, then image 2) and every register write would be unverified, and a wrong image only shows up on hardware.
+2. **ROM function addresses are for A-cut silicon only.** `hal_realtek` provides `ameba_rom_symbol_acut.ld`. The datasheet text I extracted does not say which cut the NU-87 uses, and calling ROM routines (pinmux, GPIO, LOGUART) at A-cut addresses on another cut would jump to the wrong code. Direct register access avoids that but needs a hand-made register layer.
+3. **Image packaging uses a vendor tool.** Realtek's `elf2bin`/image tools produce the 0x20-byte header and combined image; reproducing the format in `cargo-nucode` would need to be checked byte for byte against a vendor-built image, which has not been done.
+4. **No SVD.** A register layer would have to be written from the C headers (now licensable) and checked against the datasheet, for GPIO, pinmux, clocks, LOGUART and a timer for `embassy-time`.
+5. **Wi-Fi and BLE** still need Realtek's proprietary KM0 firmware (`km0_image2_all.bin`); Rust cannot replace them.
+
+## Next steps
+
+1. Get one NU-87 (or TinyDK) and read the silicon cut, then confirm the boot path by flashing Realtek's own prebuilt images first.
+2. Build a minimal KM4 image 2 (startup, vector table, start table) and compare its header with a vendor-built image before flashing anything.
+3. Write the register layer for GPIO, LOGUART and a timer, then the `embassy-time` driver, then the HAL traits.
+4. Add the `Mcu` entry and a `Family::Rtl8720` HAL in `nucode-boards` once steps 1 to 3 pass on hardware.
+
+The `Family::Rtl8720` variant already exists in `nucode-boards`, so the data model does not need to change.
+

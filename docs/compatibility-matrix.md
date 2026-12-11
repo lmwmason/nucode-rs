@@ -20,7 +20,7 @@ Status vocabulary: **hardware-verified** (run on a board, evidence stored), **co
 | NU-95 (nRF9151) | module | thumbv8m.main-none-eabihf | embassy-nrf | compile-verified (11 examples); GPIO and CPU only, no LTE modem or GNSS |
 | NU57, NU71 | module | unknown | none | blocked: documentation pages are empty (NU57 has only a file attachment that returns 404) |
 | NU-87 TinyDK | dev board | thumbv8m.main-none-eabihf (KM4) | none | blocked: page has no MCU text or pin table, only start-guide PDFs; presumably RTL8720DF |
-| NU-87 (RTL8720DF) | module | thumbv8m.main-none-eabihf (KM4) | none | blocked: MCU and pin table confirmed on the NU-87 page, but no Rust PAC or SVD, unclear header license, boot chain untraced; see [`rtl8720df.md`](rtl8720df.md) |
+| NU-87 (RTL8720DF) | module | thumbv8m.main-none-eabihf (KM4) | none | blocked: no Rust HAL and no board to validate boot path, ROM cut or image packaging (datasheet and Apache-2.0 headers now found); see [`rtl8720df.md`](rtl8720df.md) |
 | NU-72 (nRF7002) | Wi-Fi companion IC module | n/a | n/a | not an MCU target: needs an external host over SPI/QSPI |
 | NU-80 (SX1280) | RF transceiver | n/a | n/a | not an MCU target |
 | NC-M8P | Linux SoM | n/a | n/a | not an MCU target |

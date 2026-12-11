@@ -613,7 +613,7 @@ pub static NU87: Product = blocked!(
     "nu87",
     "NUCODE NU-87 module (RTL8720DF)",
     Class::McuModule,
-    "MCU confirmed as RTL8720DF (KM4 Cortex-M33 class + KM0 Cortex-M23 class, 4 MB flash), but it has no Rust HAL or PAC and Realtek publishes no RTL8720DF SVD; see docs/rtl8720df.md",
+    "MCU confirmed as RTL8720DF (KM4 Cortex-M33 class + KM0 Cortex-M23 class, 4 MB flash), in the public RTL872xD datasheet, with Apache-2.0 register headers in Realtek's hal_realtek. No Rust HAL exists and nothing can be validated without a board (boot path, ROM cut, image packaging); see docs/rtl8720df.md",
     "https://nucode.gitbook.io/nuseries/modules/nu-87"
 );
 pub static NU87_TINYDK: Product = blocked!(
