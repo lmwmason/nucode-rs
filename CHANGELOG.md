@@ -9,6 +9,8 @@ Follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning
 - NU-72 is reclassified as an nRF7002 Wi-Fi companion IC module, not an MCU target.
 - `nucode-boards`: `Family::Nrf53` and `Family::Nrf91`.
 
+## [0.1.0] - 2026-12-12
+
 ### Added
 - `nucode-boards`: validated catalog of 21 NUCODE products with explicit class and support status (modules, dev kits, RF transceiver, Linux SoM, accessories); optional LEDs/buttons/peripheral maps; reserved storage windows; JSON and linker `memory.x` emission.
 - `nucode-core`: `Led`, `Button`, `Region` over embedded-hal 1.x and embedded-storage, with mock-based tests.
